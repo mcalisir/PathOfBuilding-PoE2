@@ -2111,10 +2111,12 @@ function ItemsTabClass:CopyAnointsAndAugments(newItem, copyAugments, overwrite, 
 end
 
 -- Attempt to create a new item from the given item raw text and sets it as the new display item
-function ItemsTabClass:CreateDisplayItemFromRaw(itemRaw, normalise, itemId)
+function ItemsTabClass:CreateDisplayItemFromRaw(itemRaw, normalise, itemId, keepAugments)
 	local newItem = new("Item"):Item(itemRaw)
 	if newItem.base then
-		self:CopyAnointsAndAugments(newItem, main.migrateAugments, false)
+		if main.migrateAugments and not keepAugments then
+			self:CopyAnointsAndAugments(newItem, true, false)
+		end
 		if normalise then
 			newItem:NormaliseQuality()
 			newItem:BuildModList()

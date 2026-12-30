@@ -1198,6 +1198,13 @@ function TradeQueryClass:PriceItemRowDisplay(row_idx, top_pane_alignment_ref, ro
 						end
 					end
 
+					-- the selected behaviour has been applied, so importing must not copy augments again
+					if self.tradeQueryGenerator.lastAugmentBehaviour or self.tradeQueryGenerator.lastAnointBehaviour then
+						for _, item in ipairs(itemsSafe) do
+							item.keepAugments = true
+						end
+					end
+
 					self.resultTbl[context.row_idx] = itemsSafe
 					self:UpdateControlsWithItems(context.row_idx)
 					context.controls["priceButton"..context.row_idx].label =  "Price Item"
@@ -1343,7 +1350,8 @@ you can add them, copy the link here, and press "Price Item" to evaluate the ite
 		tooltip:AddLine(16, string.format("^7Price: %s %s", result.amount, result.currency))
 	end
 	controls["importButton" .. row_idx] = new("ButtonControl"):ButtonControl({ "TOPLEFT", controls["resultDropdown" .. row_idx], "TOPRIGHT" }, { 8, 0, 100, row_height }, "Import Item", function()
-		self.itemsTab:CreateDisplayItemFromRaw(self.resultTbl[row_idx][self.itemIndexTbl[row_idx]].item_string)
+		local result = self.resultTbl[row_idx][self.itemIndexTbl[row_idx]]
+		self.itemsTab:CreateDisplayItemFromRaw(result.item_string, nil, nil, result.keepAugments)
 		local item = self.itemsTab.displayItem
 		-- pass "true" to not auto equip it as we will have our own logic
 		self.itemsTab:AddDisplayItem(true)
